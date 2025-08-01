@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Totally Google</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 0; padding: 0;
+    background: #fff;
+    display: flex; flex-direction: column; align-items: center;
+    overflow: hidden;
+    height: 100vh;
+    transition: filter 0.5s, background-color 0.5s;
+  }
+  header {
+    margin-top: 50px;
+    font-size: 36px;
+    font-weight: 700;
+    color: #4285f4;
+    position: absolute;
+  }
+  #searchBar {
+    margin: 20px 0;
+    width: 400px;
+    padding: 10px;
+    font-size: 18px;
+    border: 1px solid #ddd;
+    border-radius: 24px;
+    outline: none;
+    position: absolute;
+  }
+  #results {
+    margin-top: 30px;
+    width: 90%;
+    max-width: 600px;
+    height: 300px;
+    border: 1px solid #ccc;
+    overflow-y: scroll;
+    font-size: 20px;
+    color: #777;
+    user-select: none;
+    position: relative;
+    margin-top: 120px;
+  }
+  .loading-line {
+    padding: 15px;
+    border-bottom: 1px solid #eee;
+  }
+</style>
+</head>
+<body>
+<header id="logo">Google</header>
+<input id="searchBar" type="text" placeholder="Search Google or type URL" autofocus />
+<div id="results"></div>
+
+<script>
+  const input = document.getElementById('searchBar');
+  const results = document.getElementById('results');
+  const logo = document.getElementById('logo');
+  const body = document.body;
+
+  let bouncing = false;
+  let pos = { x: 0, y: 0 };
+  let vel = { x: 3, y: 3 };
+  const bounds = { width: window.innerWidth, height: window.innerHeight };
+
+  function addLoadingLines(count = 20) {
+    for(let i=0; i < count; i++) {
+      const line = document.createElement('div');
+      line.className = 'loading-line';
+      line.textContent = 'Loading...';
+      results.appendChild(line);
+    }
+    results.scrollTop = results.scrollHeight; // scroll bottom
+  }
+
+  function randomColor() {
+    return `hsl(${Math.floor(Math.random()*360)}, 100%, 75%)`;
+  }
+
+  function startBounce() {
+    bouncing = true;
+    pos.x = Math.random() * (bounds.width - input.offsetWidth);
+    pos.y = Math.random() * (bounds.height - input.offsetHeight);
+    requestAnimationFrame(bounceStep);
+  }
+
+  function bounceStep() {
+    if(!bouncing) return;
+
+    pos.x += vel.x;
+    pos.y += vel.y;
+
+    if(pos.x <= 0 || pos.x + input.offsetWidth >= bounds.width) vel.x *= -1;
+    if(pos.y <= 0 || pos.y + input.offsetHeight >= bounds.height) vel.y *= -1;
+
+    input.style.left = pos.x + 'px';
+    input.style.top = pos.y + 'px';
+
+    logo.style.left = (bounds.width - pos.x - logo.offsetWidth) + 'px';
+    logo.style.top = (bounds.height - pos.y - logo.offsetHeight) + 'px';
+
+    // Random background color flicker
+    body.style.backgroundColor = randomColor();
+    // Invert colors randomly sometimes
+    if(Math.random() < 0.1) {
+      body.style.filter = 'invert(1) hue-rotate(180deg)';
+    } else {
+      body.style.filter = 'none';
+    }
+
+    requestAnimationFrame(bounceStep);
+  }
+
+  input.addEventListener('keydown', e => {
+    if(e.key === 'Enter') {
+      const val = input.value.trim().toLowerCase();
+      if(val === '') return;
+
+      if(val === 'hello') {
+        // Clear old results & start chaos
+        results.innerHTML = '';
+        startBounce();
+      } else {
+        // Normal infinite loading spam
+        addLoadingLines(20);
+      }
+      input.value = '';
+    } else if (!bouncing) {
+      // scroll only if not bouncing
+      if (e.key === 'ArrowDown') {
+        results.scrollTop = Math.min(results.scrollTop + 30, results.scrollHeight);
+        e.preventDefault();
+      } else if (e.key === 'ArrowUp') {
+        results.scrollTop = Math.max(results.scrollTop - 30, 0);
+        e.preventDefault();
+      }
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    bounds.width = window.innerWidth;
+    bounds.height = window.innerHeight;
+  });
+</script>
+</body>
+</html>
